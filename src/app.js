@@ -27,7 +27,9 @@ app.use(async (req, res, next) => {
     res.status(500).json({ message: "Database connection failed" });
   }
 });
-
+app.get("/", (req, res) => {
+  res.status(200).json({ status: "ok", service: "foundit-backend" });
+});
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
