@@ -1,7 +1,8 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import connectDB from "./config/db.js";
+import updateUserRoute from "./routes/update_user.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
 
@@ -18,20 +19,16 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-app.use(async (req, res, next) => {
-  try {
-    await connectDB();
-    next();
-  } catch (err) {
-    console.error("Database connection error:", err);
-    res.status(500).json({ message: "Database connection failed" });
-  }
-});
 app.get("/", (req, res) => {
-  res.status(200).json({ status: "ok", service: "foundit-backend" });
-});
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
+  res.status(200).json({ status:200,message:"Server is running" ,data:null});
 });
 
+// app.use("/api/v1/profile", updateUserRoute);
+// app.use("/api/v1/admin", adminRoutes);
+
+app.use((req, res) => {
+  res
+    .status(404)
+    .json({ status: 404, message: "Route not found", data: null });
+});
 export default app;
