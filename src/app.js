@@ -1,8 +1,10 @@
+import mongoose from "mongoose";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
 import itemRoutes from "./routes/item.routes.js";
+import userRoutes from "./routes/user.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 
@@ -31,6 +33,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/items", itemRoutes);
 app.use("/api/v1/items", itemRoutes);
+app.use("/api/v1/users", userRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ status: 404, message: "Route not found", data: null });
