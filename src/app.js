@@ -1,11 +1,14 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import connectDB from "./config/db.js";
 import itemRoutes from "./routes/item.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
+
+connectDB().catch((err) => console.error("DB error:", err));
 
 const allowedOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(",").map((o) => o.trim())
@@ -25,9 +28,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/items", itemRoutes);
-
-// app.use("/api/v1/profile", updateUserRoute);
-// app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/items", itemRoutes);
 
 app.use((req, res) => {
   res
