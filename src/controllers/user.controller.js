@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import User from "../models/user.model.js";
+import cloudinary from "../config/cloudinary.js";
 
 const send = (res, status, message, data = null) =>
   res.status(status).json({ status, message, data });
@@ -56,9 +57,16 @@ export const delete_user = async (req, res) => {
     if (!mongoose.isValidObjectId(id)) {
       return send(res, 400, "Invalid user id");
     }
+    if (String(req.user._id) === id) {
+      return send(res, 400, "You can't delete your own account");
+    }
 
     const user = await User.findByIdAndDelete(id);
     if (!user) return send(res, 404, "User not found");
+
+    if (user.avatar?.img_id) {
+      cloudinary.uploader.destroy(user.avatar.img_id).catch(console.error);
+    }
 
     return send(res, 200, "User deleted successfully", { id: user._id });
   } catch (err) {

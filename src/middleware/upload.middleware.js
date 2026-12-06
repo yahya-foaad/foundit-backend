@@ -2,9 +2,9 @@ import multer from "multer";
 
 const storage = multer.memoryStorage();
 
-const needed_img = (req, res, next) => {
+const needed_img = (req, file, next) => {
   const allowed_files = ["image/jpeg", "image/png"];
-  if (allowed_files.includes(req.file.mimetype)) {
+  if (allowed_files.includes(file.mimetype)) {
     return next(null, true);
   }
   return next(
@@ -14,7 +14,7 @@ const needed_img = (req, res, next) => {
 
 const Upload = multer({
   storage,
-  needed_img,
+  fileFilter: needed_img,
   limits: { fileSize: 2 * 1024 * 1024 },
 });
 
