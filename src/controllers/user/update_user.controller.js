@@ -1,6 +1,6 @@
-import User from "../models/user.model.js";
-import cloudinary from "../config/cloudinary.js";
-import uploadAvatar from "../services/avatar_upload.js";
+import User from "../../models/user.model.js";
+import cloudinary from "../../config/cloudinary.js";
+import uploadAvatar from "../../services/avatar_upload.js";
 
 const send = (res, status, message, data = null) =>
   res.status(status).json({ status, message, data });
