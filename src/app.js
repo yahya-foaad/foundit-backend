@@ -1,29 +1,32 @@
-import mongoose from "mongoose";
 import express from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
 import itemRoutes from "./routes/item.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import errorHandler from "./middleware/error.middleware.js";
+
 const app = express();
 
 connectDB().catch((err) => console.error("DB error:", err));
 
-const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(",").map((o) => o.trim())
-  : true;
+app.set("trust proxy", 1);
+
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
     origin: allowedOrigins,
-    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: false,
   }),
 );
 app.use(express.json());
-app.use(cookieParser());
 
 app.get("/", (req, res) => {
   res
