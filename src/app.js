@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
-import itemRoutes from "./routes/item.routes.js";
+import fakeItemRoutes from "./routes/fakeItem.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import authRoutes from "./routes/auth.routes.js";
@@ -32,7 +32,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-app.use("/api/v1/items", itemRoutes);
+app.use("/api/v1/fake-items", fakeItemRoutes);
 app.use("/api/v1/profile", updateUserRoute);
 app.use("/api/v1/admin", adminRoutes);
 

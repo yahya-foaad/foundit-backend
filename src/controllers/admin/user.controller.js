@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import User from "../models/user.model.js";
-import cloudinary from "../config/cloudinary.js";
+import User from "../../models/user.model.js";
+import cloudinary from "../../config/cloudinary.js";
 
 const send = (res, status, message, data = null) =>
   res.status(status).json({ status, message, data });
@@ -49,7 +49,6 @@ export const get_single_user = async (req, res) => {
     return send(res, 500, "Something went wrong");
   }
 };
-
 export const delete_user = async (req, res) => {
   try {
     const { id } = req.params;
@@ -57,9 +56,14 @@ export const delete_user = async (req, res) => {
     if (!mongoose.isValidObjectId(id)) {
       return send(res, 400, "Invalid user id");
     }
-    if (String(req.user._id) === id) {
-      return send(res, 400, "You can't delete your own account");
-    }
+
+    // TEMPORARY: Postman testing (authentication not implemented yet)
+    // No self-deletion check for now.
+
+    // AUTH: Original code (enable when authentication is working)
+    // if (String(req.user._id) === id) {
+    //   return send(res, 400, "You can't delete your own account");
+    // }
 
     const user = await User.findByIdAndDelete(id);
     if (!user) return send(res, 404, "User not found");
