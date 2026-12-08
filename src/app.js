@@ -7,6 +7,8 @@ import itemRoutes from "./routes/item.routes.js";
 // import userRoutes from "./routes/user.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import errorHandler from "./middleware/error.middleware.js";
 
 const app = express();
 
@@ -39,15 +41,27 @@ app.use("/api/v1/admin/users", adminRoutes);
 
 app.use((err, req, res, next) => {
   if (err.code === "LIMIT_UNEXPECTED_FILE") {
-    return res.status(400).json({ status: 400, message: `Unexpected file field: ${err.field}`, data: null });
+    return res.status(400).json({
+      status: 400,
+      message: `Unexpected file field: ${err.field}`,
+      data: null,
+    });
   }
   if (err.code === "LIMIT_FILE_SIZE") {
-    return res.status(413).json({ status: 413, message: "Image must be under 2MB", data: null });
+    return res
+      .status(413)
+      .json({ status: 413, message: "Image must be under 2MB", data: null });
   }
   if (err.code === "INVALID_FILE_TYPE") {
-    return res.status(400).json({ status: 400, message: err.message, data: null });
+    return res
+      .status(400)
+      .json({ status: 400, message: err.message, data: null });
   }
   console.error(err);
-  res.status(500).json({ status: 500, message: "Something went wrong", data: null });
+  res
+    .status(500)
+    .json({ status: 500, message: "Something went wrong", data: null });
 });
+app.use("/api/auth", authRoutes);
+app.use(errorHandler);
 export default app;
