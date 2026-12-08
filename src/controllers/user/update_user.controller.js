@@ -9,7 +9,7 @@ const send = (res, status, message, data = null) =>
 export const get_profile = async (req, res) => {
   // req.user = await User.findById(req.headers["x-user-id"]);
 
-  const user = req.body;
+  const user = req.user;
 
   return send(res, 200, "Profile fetched successfully", {
     user: {

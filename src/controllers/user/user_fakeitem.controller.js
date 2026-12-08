@@ -1,15 +1,13 @@
-
 import mongoose from "mongoose";
 import FakeItem from "../../models/fakeItem.model.js";
 import uploadItemImage from "../../services/item_upload.js";
 import cloudinary from "../../config/cloudinary.js";
-
+import User from "../../models/user.model.js";
 const send = (res, status, message, data = null) =>
   res.status(status).json({ status, message, data });
 
 // TEMPORARY POSTMAN USER ID
-const get_user_id = (req) =>
-  req.query.userId || req.body?.userId;
+const get_user_id = (req) => req.query.userId || req.body?.userId;
 
 // AUTH (FOR FUTURE USE)
 // const get_user_id = (req) => req.user?.id || req.user?._id;
@@ -113,8 +111,10 @@ export const get_single_fakeitem = async (req, res) => {
       return send(res, 400, "Invalid item ID");
     }
 
-    const item = await FakeItem.findById(id)
-      .populate("user", "name email phone faculty avatar");
+    const item = await FakeItem.findById(id).populate(
+      "user",
+      "name email phone faculty avatar",
+    );
 
     if (!item) {
       return send(res, 404, "Item not found");
@@ -122,7 +122,6 @@ export const get_single_fakeitem = async (req, res) => {
 
     // Check whether the user is allowed to view this item
     if (item.status !== "approved") {
-
       // TEMPORARY: Postman testing (userId from query params)
       if (item.user._id.toString() !== userId) {
         return send(res, 403, "You are not allowed to view this item");
@@ -137,7 +136,6 @@ export const get_single_fakeitem = async (req, res) => {
     return send(res, 200, "Item fetched successfully", {
       item: format_item(item),
     });
-
   } catch (error) {
     console.error("Get single fake item error:", error);
     return send(res, 500, "Failed to fetch item");
@@ -160,7 +158,15 @@ export const create_fakeitem = async (req, res) => {
     if (!mongoose.isValidObjectId(user_id)) {
       return send(res, 400, "Invalid user id");
     }
+    const user = await User.findById(user_id);
 
+    if (!user) {
+      return send(res, 404, "User not found");
+    }
+
+    if (user.status === "inactive") {
+      return send(res, 403, "Your account is inactive. You cannot post items.");
+    }
     if (!name?.trim() || !location?.trim()) {
       return send(res, 400, "Name and location are required");
     }
@@ -209,7 +215,19 @@ export const update_fakeitem = async (req, res) => {
     if (!mongoose.isValidObjectId(userId)) {
       return send(res, 400, "Invalid user ID");
     }
+    const user = await User.findById(userId);
 
+    if (!user) {
+      return send(res, 404, "User not found");
+    }
+
+    if (user.status === "inactive") {
+      return send(
+        res,
+        403,
+        "Your account is inactive. You cannot update items.",
+      );
+    }
     // Find the item
     const item = await FakeItem.findById(id);
 
@@ -272,7 +290,6 @@ export const update_fakeitem = async (req, res) => {
     return send(res, 500, "Failed to update item");
   }
 };
-
 
 // DELETE ITEM
 export const delete_fakeitem = async (req, res) => {
