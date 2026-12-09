@@ -6,8 +6,8 @@ export const loginLimiter = rateLimit({
   message: { message: "محاولات كتير، جرّب بعد 15 دقيقة" },
 });
 
-// export const registerLimiter = rateLimit({
-//   windowMs: 60 * 60 * 1000,
-//   limit: 5,
-//   message: { message: "محاولات تسجيل كتير، جرّب بعد ساعة" },
-// });
+export const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: { message: "محاولات تسجيل كتير، جرّب بعد ساعة" },
+});
