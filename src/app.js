@@ -6,6 +6,7 @@ import fakeItemRoutes from "./routes/fakeItem.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+// import reportRoutes from "./routes/report.routes.js";
 
 import errorHandler from "./middleware/error.middleware.js";
 
@@ -63,6 +64,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/v1/fake-items", fakeItemRoutes);
 app.use("/api/v1/profile", updateUserRoute);
 app.use("/api/v1/admin", adminRoutes);
+// app.use("/api/v1/reports", reportRoutes);
 
 // 6. Error Handler
 app.use(errorHandler);
