@@ -6,11 +6,6 @@ import User from "../../models/user.model.js";
 const send = (res, status, message, data = null) =>
   res.status(status).json({ status, message, data });
 
-// TEMPORARY POSTMAN USER ID
-const get_user_id = (req) => req.query.userId || req.body?.userId;
-
-// AUTH (FOR FUTURE USE)
-// const get_user_id = (req) => req.user?.id || req.user?._id;
 
 const format_item = (item) => ({
   id: item._id,
@@ -77,11 +72,7 @@ export const get_all_fakeitems = async (req, res) => {
 // GET LOGGED-IN USER'S ITEMS (ALL STATUSES)
 export const get_my_fakeitems = async (req, res) => {
   try {
-    // TEMPORARY POSTMAN PARAM
-    const user_id = req.query.userId;
-
-    // AUTH (FOR FUTURE USE)
-    // const user_id = req.user?.id || req.user?._id;
+    const user_id = req.user._id;
 
     if (!mongoose.isValidObjectId(user_id)) {
       return send(res, 400, "Invalid user id");
@@ -105,7 +96,7 @@ export const get_my_fakeitems = async (req, res) => {
 export const get_single_fakeitem = async (req, res) => {
   try {
     const { id } = req.params;
-    const { userId } = req.query;
+    const user_id = req.user._id;
 
     if (!mongoose.isValidObjectId(id)) {
       return send(res, 400, "Invalid item ID");
@@ -122,15 +113,9 @@ export const get_single_fakeitem = async (req, res) => {
 
     // Check whether the user is allowed to view this item
     if (item.status !== "approved") {
-      // TEMPORARY: Postman testing (userId from query params)
-      if (item.user._id.toString() !== userId) {
+      if (String(item.user?._id || item.user) !== String(user_id)) {
         return send(res, 403, "You are not allowed to view this item");
       }
-
-      // AUTH: For future use
-      // if (item.user._id.toString() !== req.user.id) {
-      //   return send(res, 403, "You are not allowed to view this item");
-      // }
     }
 
     return send(res, 200, "Item fetched successfully", {
@@ -149,20 +134,8 @@ export const create_fakeitem = async (req, res) => {
   try {
     const { name, location, place, date } = req.body ?? {};
 
-    // TEMPORARY POSTMAN PARAM
-    const user_id = req.body?.userId;
-
-    // AUTH (FOR FUTURE USE)
-    // const user_id = req.user?.id || req.user?._id;
-
-    if (!mongoose.isValidObjectId(user_id)) {
-      return send(res, 400, "Invalid user id");
-    }
-    const user = await User.findById(user_id);
-
-    if (!user) {
-      return send(res, 404, "User not found");
-    }
+    const user_id = req.user._id;
+const user = req.user;
 
     if (user.status === "inactive") {
       return send(res, 403, "Your account is inactive. You cannot post items.");
@@ -204,22 +177,14 @@ export const update_fakeitem = async (req, res) => {
   let uploaded_images = [];
 
   try {
-    const { id } = req.params;
-    const { userId } = req.query;
+   const { id } = req.params;
+const user_id = req.user._id;
+const user = req.user;
 
-    // Validate IDs
-    if (!mongoose.isValidObjectId(id)) {
-      return send(res, 400, "Invalid item ID");
-    }
-
-    if (!mongoose.isValidObjectId(userId)) {
-      return send(res, 400, "Invalid user ID");
-    }
-    const user = await User.findById(userId);
-
-    if (!user) {
-      return send(res, 404, "User not found");
-    }
+// Validate item ID
+if (!mongoose.isValidObjectId(id)) {
+  return send(res, 400, "Invalid item ID");
+}
 
     if (user.status === "inactive") {
       return send(
@@ -236,8 +201,7 @@ export const update_fakeitem = async (req, res) => {
     }
 
     // Check ownership
-    if (item.user.toString() !== userId) {
-      return send(res, 403, "You are not allowed to update this item");
+if (String(item.user) !== String(user_id)) {      return send(res, 403, "You are not allowed to update this item");
     }
 
     // Update text fields only when provided
@@ -297,8 +261,7 @@ export const delete_fakeitem = async (req, res) => {
     const { id } = req.params;
 
     // TEMPORARY POSTMAN PARAM
-    const user_id = req.query.userId;
-
+const user_id = req.user._id;
     // AUTH (FOR FUTURE USE)
     // const user_id = req.user?.id || req.user?._id;
 

@@ -8,20 +8,8 @@ export const create_fake_report = async (req, res) => {
     const { description } = req.body;
     const { id } = req.params;
 
-    // TEMPORARY: Postman testing
-    const { reporter } = req.query;
-
-    // AUTH: For future use
-    // const reporter = req.user?.id || req.user?._id;
-
-    // if (!reporter) {
-    //   return res.status(401).json({
-    //     status: 401,
-    //     message: "Authentication required",
-    //     data: null,
-    //   });
-    // }
-
+    const reporter = req.user._id;
+    
     if (typeof description !== "string" || !description.trim()) {
       return res.status(400).json({
         status: 400,
