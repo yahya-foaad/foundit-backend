@@ -6,6 +6,7 @@ import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import errorHandler from "./middleware/error.middleware.js";
+import { apiLimiter } from "./middleware/globalRateLimit.middleware.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use(
   }),
 );
 app.use(express.json());
+app.use("/api", apiLimiter);
 
 app.get("/", (req, res) => {
   res
