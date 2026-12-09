@@ -1,14 +1,35 @@
+import mongoose from "mongoose";
 import User from "../../models/user.model.js";
+
+const ALLOWED_ROLES = ["user", "admin"];
 
 export const change_role = async (req, res) => {
   try {
+    const { id } = req.params;
     const { role } = req.body;
 
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        status: 400,
+        message: "Invalid user ID",
+        data: null,
+      });
+    }
+
+    if (!role || !ALLOWED_ROLES.includes(role)) {
+      return res.status(400).json({
+        status: 400,
+        message: "Invalid role. Allowed roles: user, admin",
+        data: null,
+      });
+    }
+
     const user = await User.findByIdAndUpdate(
-      req.params.id,
+      id,
       { role },
-      { new: true },
+      { new: true, runValidators: true },
     );
+
     if (!user) {
       return res.status(404).json({
         status: 404,
