@@ -2,10 +2,11 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
-import itemRoutes from "./routes/item.routes.js";
+import fakeItemRoutes from "./routes/fakeItem.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
-
+import authRoutes from "./routes/auth.routes.js";
+import errorHandler from "./middleware/error.middleware.js";
 const app = express();
 
 connectDB().catch((err) => console.error("DB error:", err));
@@ -29,11 +30,11 @@ app.get("/", (req, res) => {
     .json({ status: 200, message: "Server is running", data: null });
 });
 
-app.use("/api/v1/items", itemRoutes);
-
+app.use("/api/auth", authRoutes);
+app.use("/api/v1/fake-items", fakeItemRoutes);
 app.use("/api/v1/profile", updateUserRoute);
-
 app.use("/api/v1/admin", adminRoutes);
 
+app.use(errorHandler);
 
 export default app;

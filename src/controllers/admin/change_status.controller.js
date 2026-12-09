@@ -1,31 +1,27 @@
-
-import User from "../models/user.model.js";
+import User from "../../models/user.model.js";
 
 export const change_status = async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status } = req.body ?? {};
+
+    if (!["active", "inactive"].includes(status)) {
+      return res.status(400).json({
+        status: 400,
+        message: "Invalid status",
+        data: null,
+      });
+    }
 
     const user = await User.findByIdAndUpdate(
       req.params.id,
       { status },
-      {
-        new: true,
-        runValidators: true,
-      },
+      { new: true, runValidators: true },
     );
 
     if (!user) {
       return res.status(404).json({
         status: 404,
         message: "User not found",
-        data: null,
-      });
-    }
-
-    if (!["active", "inactive"].includes(status)) {
-      return res.status(400).json({
-        status: 400,
-        message: "Invalid status",
         data: null,
       });
     }

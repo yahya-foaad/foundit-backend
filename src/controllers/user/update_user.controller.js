@@ -1,6 +1,6 @@
-import User from "../models/user.model.js";
-import cloudinary from "../config/cloudinary.js";
-import uploadAvatar from "../services/avatar_upload.js";
+import User from "../../models/user.model.js";
+import cloudinary from "../../config/cloudinary.js";
+import uploadAvatar from "../../services/avatar_upload.js";
 
 const send = (res, status, message, data = null) =>
   res.status(status).json({ status, message, data });
@@ -9,7 +9,7 @@ const send = (res, status, message, data = null) =>
 export const get_profile = async (req, res) => {
   // req.user = await User.findById(req.headers["x-user-id"]);
 
-  const user = req.body;
+  const user = req.user;
 
   return send(res, 200, "Profile fetched successfully", {
     user: {
