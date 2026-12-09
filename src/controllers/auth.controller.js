@@ -5,7 +5,7 @@ import cloudinary from "../config/cloudinary.js";
 import uploadAvatar from "../services/avatar_upload.js";
 const createToken = (user) =>
   jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
+    expiresIn: "30d",
   });
 
 const publicUser = (user) => ({
