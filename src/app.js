@@ -1,38 +1,70 @@
 import express from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
-import itemRoutes from "./routes/item.routes.js";
+
+import fakeItemRoutes from "./routes/fakeItem.routes.js";
 import updateUserRoute from "./routes/update_user.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+
+import errorHandler from "./middleware/error.middleware.js";
 
 const app = express();
 
-connectDB().catch((err) => console.error("DB error:", err));
+app.set("trust proxy", 1);
 
-const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(",").map((o) => o.trim())
-  : true;
+// 1. CORS
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
 
 app.use(
   cors({
-    origin: allowedOrigins,
-    credentials: true,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS blocked origin: ${origin}`));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: false,
+    optionsSuccessStatus: 204,
   }),
 );
+
+// 2. JSON Parser
 app.use(express.json());
-app.use(cookieParser());
 
+// 3. Server Health Check
 app.get("/", (req, res) => {
-  res.status(200).json({ status:200,message:"Server is running" ,data:null});
+  res.status(200).json({
+    status: 200,
+    message: "Server is running",
+    data: null,
+  });
 });
 
-app.use("/api/items", itemRoutes);
-app.use("/api/v1/items", itemRoutes);
-
-app.use((req, res) => {
-  res
-    .status(404)
-    .json({ status: 404, message: "Route not found", data: null });
+// 4. Database Connection for API Routes
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("Database connection failed:", error);
+    next(error);
+  }
 });
+
+// 5. API Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/v1/fake-items", fakeItemRoutes);
+app.use("/api/v1/profile", updateUserRoute);
+app.use("/api/v1/admin", adminRoutes);
+
+// 6. Error Handler
+app.use(errorHandler);
+
 export default app;
