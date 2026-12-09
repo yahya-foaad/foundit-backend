@@ -33,6 +33,12 @@ export const register = async (req, res, next) => {
         .status(400)
         .json({ message: "الباسورد لازم 8 أحرف على الأقل" });
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: "الإيميل غير صحيح" });
+    }
+    if (phone && !/^01[0125]\d{8}$/.test(phone)) {
+      return res.status(400).json({ message: "رقم الهاتف غير صحيح" });
+    }
     if (!req.file) {
       return res.status(400).json({ message: "الصورة مطلوبة" });
     }
