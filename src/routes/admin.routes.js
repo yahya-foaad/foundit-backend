@@ -1,5 +1,6 @@
 import { Router } from "express";
-// import { authorize } from "../middleware/authorize.middleware.js";
+import auth from "../middleware/auth.middleware.js";
+import authorize from "../middleware/authorize.middleware.js";
 import { change_role } from "../controllers/admin/change_role.controller.js";
 import { change_status } from "../controllers/admin/change_status.controller.js";
 import {
@@ -14,10 +15,11 @@ import {
 } from "../controllers/admin/admin_fakeitem.controller.js";
 import { get_all_reports } from "../controllers/admin/get_all_reports.controller.js";
 import { change_report_status } from "../controllers/admin/change_report_status.controller.js";
-import  {get_single_report} from "../controllers/admin/get_single_report.controller.js";
+import { get_single_report } from "../controllers/admin/get_single_report.controller.js";
+
 const router = Router();
 
-// router.use( authorize("admin"));
+router.use(auth, authorize("admin"));
 
 router.get("/users", get_all_users);
 router.get("/users/:id", get_single_user);
@@ -31,4 +33,5 @@ router.get("/reports", get_all_reports);
 router.get("/fake-items", get_all_fakeitems);
 router.get("/fake-items/:id", get_single_fakeitem);
 router.patch("/fake-items/:id/status", change_fakeitem_status);
+
 export default router;
