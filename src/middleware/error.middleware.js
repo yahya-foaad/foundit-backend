@@ -8,7 +8,12 @@ const errorHandler = (err, req, res, next) => {
     return res.status(400).json({ message: err.message });
   }
   if (err.code === 11000) {
-    return res.status(409).json({ message: "الإيميل ده مستخدم قبل كده" });
+    const field = Object.keys(err.keyPattern || {})[0];
+    const message =
+      field === "phone"
+        ? "رقم الهاتف ده مستخدم قبل كده"
+        : "الإيميل ده مستخدم قبل كده";
+    return res.status(409).json({ message });
   }
   if (err.name === "ValidationError") {
     const message = Object.values(err.errors)[0]?.message || "بيانات غير صحيحة";
