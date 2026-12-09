@@ -9,6 +9,7 @@ import authRoutes from "./routes/auth.routes.js";
 // import reportRoutes from "./routes/report.routes.js";
 
 import errorHandler from "./middleware/error.middleware.js";
+import { apiLimiter } from "./middleware/globalRateLimit.middleware.js";
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use(
 
 // 2. JSON Parser
 app.use(express.json());
+app.use("/api", apiLimiter);
 
 // 3. Server Health Check
 app.get("/", (req, res) => {
