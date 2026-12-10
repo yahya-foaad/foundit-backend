@@ -12,6 +12,7 @@ const format_user = (user) => ({
   phone: user.phone,
   faculty: user.faculty,
   role: user.role,
+    status: user.status,
   image: user.avatar?.imgUrl || "",
   createdAt: user.createdAt,
 });
